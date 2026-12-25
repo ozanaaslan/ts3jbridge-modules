@@ -50,6 +50,8 @@ jobs:
           mvn -B -ntp -f ts3jbridge/pom.xml install -pl ts3jbridge-sdk -am -DskipTests
           mvn -B -ntp -f modules/pom.xml install -pl ts3jbridge-direct,ts3jbridge-files -am -DskipTests
           mvn -B -ntp -f shadow/pom.xml install -pl plugin -am -DskipTests
+          # On Windows with MinGW, as in DEVELOPMENT.md; Visual C++ does not take the sources
+          [ "$RUNNER_OS" = Windows ] && export CMAKE_GENERATOR="MinGW Makefiles"
           cmake -S modules -B modules/build -DCMAKE_BUILD_TYPE=Release
           cmake --build modules/build --config Release
           mvn -B -ntp -f modules/pom.xml package

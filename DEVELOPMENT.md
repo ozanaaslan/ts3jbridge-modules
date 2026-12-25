@@ -57,8 +57,14 @@ needs a copy of one of the files in `.run/` with its name.
 
 ## Release
 
-A tag such as `v0.1.0` builds everything on GitHub, signs the modules and publishes the release with every jar. **Check for updates** in the
-Module Manager looks at the newest published release, because `"updates"` in each `module.json` names this repository.
+A push to `main` with changed code builds and tests everything on GitHub, signs the modules and publishes the next version, 0.1.2 after
+0.1.1, with every jar. Modules that did not change stay as they were, so people only get updates that are some. For a number of your own,
+such as 0.2.0, use the run configuration "Publish new version" or push a tag `v0.2.0`. **Check for updates** in the
+Module Manager looks at the newest published release, because `"updates"` in each `module.json` names this repository. The small files
+beside the jars (`chat.json`) tell it the version and the checksum, so it does not have to fetch the jars for that.
+
+The run configurations under "ts3jbridge release" do the rest without GitHub: "Sign built modules" (asks for the password of your key),
+"Pack zip for friends" (from the published releases) and "Clean up build files". All of them use `tools/release.ps1`.
 
 It needs a key, once. Without it there is no release, because modules that are not signed can never be updated:
 

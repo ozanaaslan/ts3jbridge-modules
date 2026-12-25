@@ -1,6 +1,7 @@
 package com.github.ozanaaslan.ts3jbridge.soundboard;
 
 import com.github.ozanaaslan.ts3jbridge.api.settings.Setting;
+import com.github.ozanaaslan.ts3jbridge.api.ui.FilePicker;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -27,10 +28,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
-import java.util.stream.Stream;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -40,7 +39,6 @@ import javax.swing.Scrollable;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.TransferHandler;
-import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.plaf.basic.BasicButtonUI;
 
 /** The window: one card for each sound. Swing thread only. */
@@ -249,12 +247,9 @@ final class BoardPanel extends JPanel {
     }
 
     private void choose() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Add sounds");
-        chooser.setFileFilter(new FileNameExtensionFilter("Sounds (MP3, WAV)", SoundFile.ENDINGS.toArray(String[]::new)));
-        chooser.setMultiSelectionEnabled(true);
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            control.add(Stream.of(chooser.getSelectedFiles()).map(File::toPath).toList());
+        List<Path> chosen = FilePicker.open(this, "Add sounds", true, "Sounds (MP3, WAV)", SoundFile.ENDINGS.toArray(String[]::new));
+        if (!chosen.isEmpty()) {
+            control.add(chosen);
         }
     }
 

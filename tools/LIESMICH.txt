@@ -1,0 +1,46 @@
+ts3jbridge fuer TeamSpeak 3, Windows und Linux
+==============================================
+Nur fuer den TeamSpeak-3-Client (64 Bit), nicht fuer TeamSpeak 5 oder 6. Java ist dabei.
+Kein offizielles Produkt von TeamSpeak.
+Achtung: Module duerfen auf deinem Rechner alles, was TeamSpeak auch darf. Installiere nur, was du kennst.
+
+1. PLUGIN INSTALLIEREN
+   TeamSpeak muss schon einmal gestartet worden sein. Jetzt ganz schliessen, auch im Infobereich.
+   Windows: in 1-Plugin doppelt auf die Datei mit win64 klicken.
+   Linux:   im TeamSpeak-Ordner  ./package_inst  mit der Datei linux_amd64 aufrufen. Oder: Die Datei ist eine
+            Zip. Den Inhalt von "plugins" darin nach ~/.ts3client/plugins entpacken.
+   Hattest du noch das alte "TSJava": vorher tsjava_win64.dll (Linux: libtsjava_linux_amd64.so) aus dem
+   Plugin-Ordner loeschen.
+
+2. MODULE INSTALLIEREN
+   TeamSpeak starten: Plugins > ts3jbridge > Module Manager.
+   Alle Dateien aus 2-Module/Beide hineinziehen, dazu die aus Nur-windows oder Nur-linux.
+   Fehlt der Eintrag: Tools > Options > Addons, dort ts3jbridge einschalten.
+   Module, die du nicht willst, laesst du weg. direct wird von den meisten gebraucht.
+
+   shadow            Private Anrufe und eigene Server: Connections > Connect, dann shadow://adresse
+   chat              Reworked Chat: Bilder, GIFs, Audio, Code, Emojis und Dateien
+   files             Dateien direkt schicken, mit Pause und Fortsetzen
+   video             Bildschirm, Fenster oder Kamera zeigen
+   whiteboard        Gemeinsames Whiteboard (Rechtsklick auf einen Channel)
+   soundboard        MP3 und WAV in den Channel abspielen
+   noise-cancelling  Rauschen und Tippen aus dem Mikrofon entfernen
+   effects           Klang: Noise Gate, Equalizer, Hall
+   subtitles         Live-Untertitel, Deutsch und Englisch. Braucht noch ein Sprachmodell, siehe seine Einstellungen
+   spotify           Gemeinsam Spotify hoeren, jeder in seinem eigenen
+   direct            Direkte Verbindungen fuer die anderen
+
+3. SPAETER
+   Im Module Manager auf "Check for updates" klicken. Es holt neue Versionen direkt von GitHub.
+
+GUT ZU WISSEN
+   - Bei direkten Verbindungen seht ihr gegenseitig eure IP-Adressen. Beide werden vorher gefragt.
+   - Zusammen klappt alles nur, wenn alle den gleichen Stand haben.
+   - Klappt etwas nicht: Der Grund steht im Module Manager, mehr im Ordner ts3jbridge/logs neben dem Plugin
+     (kann Namen enthalten, vor dem Weitergeben ansehen).
+
+QUELLCODE UND LIZENZ
+   Freie Software unter der GPL 3 oder neuer:
+   https://github.com/ozanaaslan/ts3jbridge
+   https://github.com/ozanaaslan/ts3jbridge-modules
+   https://github.com/ozanaaslan/ts3jbridge-shadow

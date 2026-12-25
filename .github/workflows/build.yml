@@ -1,16 +1,49 @@
 name: build
 
-# By hand: builds and tests. With a tag such as v0.1.0 also a release with the files.
+# A push to main with changed code: builds, tests and publishes the next version, 0.1.2 after 0.1.1.
+# With a tag such as v0.2.0: publishes that version. By hand: only builds and tests.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: build # one after the other, or two would take the same number
+
 jobs:
+  version:
+    name: which version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: next
+        run: |
+          last=$(git tag --list 'v*' --sort=-v:refname | head -1)
+          case $GITHUB_REF in
+            refs/tags/v*) tag=$GITHUB_REF_NAME ;;
+            refs/heads/main)
+              # texts and settings of the editor are no reason for a new version
+              changed=$(git diff --name-only "$last" HEAD -- . ':!*.md' ':!.run' ':!.idea' ':!.github' ':!tools' ':!.gitignore' ':!.gitattributes')
+              if [ "$GITHUB_EVENT_NAME" = push ] && [ -n "$changed" ] && [ -z "$(git tag --points-at HEAD)" ]; then
+                tag=$(echo "$last" | awk -F. '{print $1 "." $2 "." $3 + 1}')
+              fi ;;
+          esac
+          echo "tag=${tag:-}" >> "$GITHUB_OUTPUT"
+          echo "Release: ${tag:-none} (the last one: $last)" >> "$GITHUB_STEP_SUMMARY"
+
   build:
+    needs: version
+    if: needs.version.outputs.tag != '' || github.event_name == 'workflow_dispatch'
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     strategy:
       fail-fast: false
       matrix:
@@ -38,12 +71,12 @@ jobs:
       - name: Install the headers for recording
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb libx11-dev libpulse-dev libdbus-1-dev libpipewire-0.3-dev
-      - name: Take the version from the tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Set the version
+        if: needs.version.outputs.tag != ''
         shell: bash
         run: |
-          bash ts3jbridge/tools/set-version.sh "${GITHUB_REF_NAME#v}"
-          find modules shadow -name pom.xml -exec sed -i "s/0\.1\.0-SNAPSHOT/${GITHUB_REF_NAME#v}/" {} +
+          bash ts3jbridge/tools/set-version.sh "${TAG#v}"
+          find modules shadow -name pom.xml -exec sed -i "s/0\.1\.0-SNAPSHOT/${TAG#v}/" {} +
       - name: Build and test
         shell: bash
         run: |
@@ -65,15 +98,18 @@ jobs:
 
   release:
     name: release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    if: needs.version.outputs.tag != ''
+    needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
           path: modules
+          fetch-depth: 0
       - uses: actions/checkout@v4
         with:
           repository: ozanaaslan/ts3jbridge
@@ -92,10 +128,26 @@ jobs:
         run: |
           test -n "$MODULE_KEY" || { echo "::error::The secrets MODULE_KEY and MODULE_KEY_PASSWORD are missing, see DEVELOPMENT.md of ts3jbridge-modules"; exit 1; }
           printf %s "$MODULE_KEY" | base64 -di > "$RUNNER_TEMP/author.p12"
+      - name: Keep what did not change # so only changed modules are an update for people
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir kept
+          last=$(git -C modules tag --list 'v*' --sort=-v:refname | grep -vx "$TAG" | head -1)
+          for folder in modules/ts3jbridge-*/; do
+            m=$(basename "$folder"); m=${m#ts3jbridge-}
+            case $m in video|spotify) more="native CMakeLists.txt" ;; *) more= ;; esac
+            if git -C modules diff --quiet "$last" HEAD -- "ts3jbridge-$m" pom.xml $more; then
+              gh release download "$last" --dir kept -p "$m.jar" -p "$m-windows.jar" -p "$m-linux.jar" -p "$m.json"
+              echo "$m stays as it was in $last" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
       - name: Sign and pack
         env:
           KEY: ${{ runner.temp }}/author.p12
           TS3JBRIDGE_KEY_PASSWORD: ${{ secrets.MODULE_KEY_PASSWORD }}
+          KEPT: kept
           RELEASE_TOOL: ts3jbridge/tools/Release.java
         run: |
           mkdir windows linux
@@ -114,4 +166,4 @@ jobs:
           The `.json` files are for that.
           EOF
           (cd files && sha256sum * > ../SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" --notes-file notes.md --title "ts3jbridge modules ${GITHUB_REF_NAME#v}" files/* SHA256SUMS.txt
+          gh release create "$TAG" --target "$GITHUB_SHA" --notes-file notes.md --title "ts3jbridge modules ${TAG#v}" files/* SHA256SUMS.txt

@@ -1,6 +1,7 @@
 package com.github.ozanaaslan.ts3jbridge.files;
 
 import com.github.ozanaaslan.ts3jbridge.api.client.Client;
+import com.github.ozanaaslan.ts3jbridge.api.ui.FilePicker;
 import com.github.ozanaaslan.ts3jbridge.api.ui.Look;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -14,14 +15,12 @@ import java.awt.datatransfer.DataFlavor;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -153,12 +152,9 @@ final class FilesPanel extends JPanel {
     }
 
     void choose(Actions.Receiver to) {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setMultiSelectionEnabled(true);
-        chooser.setDialogTitle("Send files to " + shorten(to.name(), 40));
-        chooser.setApproveButtonText("Send");
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
-            actions.send(to, Arrays.stream(chooser.getSelectedFiles()).map(File::toPath).toList());
+        List<Path> chosen = FilePicker.open(this, "Send files to " + shorten(to.name(), 40), true);
+        if (!chosen.isEmpty()) {
+            actions.send(to, chosen);
         }
     }
 
@@ -314,10 +310,9 @@ final class FilesPanel extends JPanel {
         }
 
         private void saveAs() {
-            JFileChooser chooser = new JFileChooser(actions.folder().toFile());
-            chooser.setSelectedFile(actions.folder().resolve(t.name()).toFile());
-            if (chooser.showSaveDialog(FilesPanel.this) == JFileChooser.APPROVE_OPTION) {
-                t.acceptAs(chooser.getSelectedFile().toPath());
+            Path to = FilePicker.save(FilesPanel.this, "Save as", actions.folder().resolve(t.name()));
+            if (to != null) {
+                t.acceptAs(to);
             }
         }
 

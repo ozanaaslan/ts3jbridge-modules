@@ -3,11 +3,13 @@
 //   castscreen
 // Out: one line, "cancelled", "failed <why>" or "ready <width> <height> <screen|window> <socket>" (separated by tabs).
 //      Whoever connects to the socket gets the current picture again and again: 4 bytes for each point (blue, green,
-//      red, unused). One connection at a time, any number after each other.
+//      red, unused). While nothing moves it pauses after a while: then the encoder would throw them away anyway.
+//      One connection at a time, any number after each other.
 // In:  "rate <pictures per second>". Ends with its input.
 #include <dbus/dbus.h>
 #include <pipewire/pipewire.h>
 #include <spa/param/video/format-utils.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/un.h>
@@ -15,10 +17,12 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -34,7 +38,11 @@ static pw_main_loop *loop;
 static pw_stream *stream;
 static spa_video_info_raw format;
 static std::mutex guard;
-static std::vector<unsigned char> picture;
+static std::condition_variable fresh;
+using Picture = std::vector<unsigned char>;
+static std::shared_ptr<const Picture> picture; // the newest; never changed once it is here, so it is sent without a copy
+static std::shared_ptr<Picture> spare[3]; // one is shown, one is being sent, one is free
+static unsigned long number; // of the newest
 static int width, height; // of what is sent; stays, whatever happens to a window
 static std::atomic<int> rate{30};
 static const char *kind = "screen";
@@ -68,7 +76,7 @@ static void text(DBusMessageIter *options, const char *name, const std::string &
     option(options, name, DBUS_TYPE_STRING, "s", &v);
 }
 
-static void number(DBusMessageIter *options, const char *name, dbus_uint32_t value) { option(options, name, DBUS_TYPE_UINT32, "u", &value); }
+static void count32(DBusMessageIter *options, const char *name, dbus_uint32_t value) { option(options, name, DBUS_TYPE_UINT32, "u", &value); }
 
 static DBusMessage *call(DBusMessage *message) {
     DBusError error;
@@ -177,8 +185,8 @@ static dbus_uint32_t choose() {
             });
     session = made;
     request("SelectSources", false, [&](DBusMessageIter *o) {
-        number(o, "types", types);
-        if (cursors & 2) number(o, "cursor_mode", 2); // drawn into the picture
+        count32(o, "types", types);
+        if (cursors & 2) count32(o, "cursor_mode", 2); // drawn into the picture
     }, [](const std::string &, DBusMessageIter *) {});
     bool any = false;
     request("Start", true, [](DBusMessageIter *) {}, [&](const std::string &name, DBusMessageIter *value) {
@@ -248,19 +256,33 @@ static bool writeAll(int to, const unsigned char *data, size_t n) {
     return true;
 }
 
+static bool gone(int to) {
+    pollfd p = {to, 0, 0};
+    return poll(&p, 1, 0) > 0 && (p.revents & (POLLHUP | POLLERR));
+}
+
 static void serve(int server) {
     using Clock = std::chrono::steady_clock;
-    std::vector<unsigned char> now;
+    const auto still = std::chrono::milliseconds(2500); // the encoder makes a picture sharp in the first second without a change
     while (true) {
         int to = accept(server, nullptr, nullptr);
         if (to < 0) continue;
-        auto next = Clock::now();
+        auto next = Clock::now(), changed = next;
+        unsigned long sent = 0;
         while (true) {
+            std::shared_ptr<const Picture> now;
             {
-                std::lock_guard<std::mutex> lock(guard);
+                std::unique_lock<std::mutex> lock(guard);
+                if (sent == number && next - changed > still) {
+                    // looks now and then whether the encoder is still there
+                    while (!fresh.wait_for(lock, std::chrono::seconds(1), [&] { return sent != number; }) && !gone(to)) {}
+                    next = Clock::now();
+                }
+                if (sent != number) changed = next;
+                sent = number;
                 now = picture;
             }
-            if (!writeAll(to, now.data(), now.size())) break;
+            if (!writeAll(to, now->data(), now->size())) break;
             next += std::chrono::microseconds(1000000 / rate);
             if (next < Clock::now()) next = Clock::now(); // the encoder is slower: no pictures in reserve
             std::this_thread::sleep_until(next);
@@ -295,19 +317,29 @@ static void take(const unsigned char *from, int stride, int w, int h, bool swap)
         width = w;
         height = h;
     }
+    std::shared_ptr<Picture> free;
     {
         std::lock_guard<std::mutex> lock(guard);
-        picture.resize(static_cast<size_t>(width) * static_cast<size_t>(height) * 4);
+        for (auto &one : spare) {
+            if (!one) one = std::make_shared<Picture>();
+            if (one.use_count() == 1) free = one;
+            if (free) break;
+        }
+    }
+    if (!free) return; // cannot happen with three
+    {
+        Picture &into = *free;
+        into.resize(static_cast<size_t>(width) * static_cast<size_t>(height) * 4);
         int tw = width, th = height;
         if (w != width || h != height) {
             double scale = std::min(static_cast<double>(width) / w, static_cast<double>(height) / h);
             tw = std::max(1, std::min(width, static_cast<int>(w * scale)));
             th = std::max(1, std::min(height, static_cast<int>(h * scale)));
-            std::fill(picture.begin(), picture.end(), 0);
+            std::fill(into.begin(), into.end(), 0);
         }
         int left = (width - tw) / 2, top = (height - th) / 2;
         for (int y = 0; y < th; y++) {
-            unsigned char *to = &picture[(static_cast<size_t>(top + y) * static_cast<size_t>(width) + static_cast<size_t>(left)) * 4];
+            unsigned char *to = &into[(static_cast<size_t>(top + y) * static_cast<size_t>(width) + static_cast<size_t>(left)) * 4];
             const unsigned char *line = from + static_cast<long>(static_cast<long long>(y) * h / th) * stride;
             if (tw == w) {
                 memcpy(to, line, static_cast<size_t>(w) * 4);
@@ -318,7 +350,11 @@ static void take(const unsigned char *from, int stride, int w, int h, bool swap)
                 for (int x = 0; x < tw; x++) std::swap(to[x * 4], to[x * 4 + 2]);
             }
         }
+        std::lock_guard<std::mutex> lock(guard);
+        picture = std::move(free);
+        number++;
     }
+    fresh.notify_one();
     if (first) offer();
 }
 

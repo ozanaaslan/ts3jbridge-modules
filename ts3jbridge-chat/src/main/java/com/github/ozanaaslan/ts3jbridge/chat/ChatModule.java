@@ -8,6 +8,7 @@ import com.github.ozanaaslan.ts3jbridge.api.module.ModuleInfo;
 import com.github.ozanaaslan.ts3jbridge.api.sdk.TextMessageTargetMode;
 import com.github.ozanaaslan.ts3jbridge.api.settings.Setting;
 import com.github.ozanaaslan.ts3jbridge.api.ui.ChatArea;
+import com.github.ozanaaslan.ts3jbridge.api.ui.FilePicker;
 import com.github.ozanaaslan.ts3jbridge.api.ui.UiAction;
 import com.github.ozanaaslan.ts3jbridge.api.ui.WebPanel;
 import com.github.ozanaaslan.ts3jbridge.direct.DirectModule;
@@ -44,7 +45,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.swing.JFileChooser;
 import javax.swing.UIManager;
 
 /**
@@ -1037,11 +1037,8 @@ public final class ChatModule extends Module {
     /** @param then on the worker */
     void choose(Consumer<List<Path>> then) {
         EventQueue.invokeLater(() -> {
-            JFileChooser chooser = new JFileChooser();
-            chooser.setMultiSelectionEnabled(true);
-            chooser.setApproveButtonText("Send");
-            if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
-                List<Path> list = Arrays.stream(chooser.getSelectedFiles()).map(java.io.File::toPath).toList();
+            List<Path> list = FilePicker.open(null, "Send files", true);
+            if (!list.isEmpty()) {
                 talks.later(() -> then.accept(list));
             }
         });

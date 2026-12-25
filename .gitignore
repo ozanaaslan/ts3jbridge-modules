@@ -31,3 +31,6 @@ Thumbs.db
 /.run/module-voice-changer.run.xml
 
 /build/share/
+
+# Signed modules and zips of tools/release.ps1
+/release/

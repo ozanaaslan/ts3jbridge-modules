@@ -20,6 +20,10 @@ jobs:
         with:
           repository: ozanaaslan/ts3jbridge
           path: ts3jbridge
+      - uses: actions/checkout@v4
+        with:
+          repository: ozanaaslan/ts3jbridge-shadow
+          path: shadow
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,6 +35,8 @@ jobs:
         shell: bash
         run: |
           mvn -B -ntp -f ts3jbridge/pom.xml install -pl ts3jbridge-sdk -am -DskipTests
+          mvn -B -ntp -f modules/pom.xml install -pl ts3jbridge-direct,ts3jbridge-files -am -DskipTests
+          mvn -B -ntp -f shadow/pom.xml install -pl plugin -am -DskipTests
           cmake -S modules -B modules/build -DCMAKE_BUILD_TYPE=Release
           cmake --build modules/build --config Release
           mvn -B -ntp -f modules/pom.xml package

@@ -2,12 +2,11 @@
 #
 #   tools\dev.ps1 modules all          every module
 #   tools\dev.ps1 modules video,direct only these
-#   tools\dev.ps1 server               the Shadow server, copies nothing
 #   tools\dev.ps1 test                 builds everything and runs all tests, copies nothing
 #
 # -BuildOnly copies nothing. -Target is another folder than %APPDATA%\TS3Client\plugins.
 param(
-    [Parameter(Mandatory = $true)][ValidateSet('modules', 'server', 'test')][string]$What,
+    [Parameter(Mandatory = $true)][ValidateSet('modules', 'test')][string]$What,
     [string]$Names = 'all',
     [switch]$BuildOnly,
     [string]$Target = "$env:APPDATA\TS3Client\plugins"
@@ -92,6 +91,18 @@ function Install-Sdk {
     }
 }
 
+# Some modules also work in Shadow and are compiled against it. It is a project of its own and needs two modules from here.
+function Install-Shadow {
+    $shadow = Join-Path (Split-Path $root) 'ts3jbridge-shadow'
+    if (Test-Path "$shadow\pom.xml") {
+        Write-Host 'Building the module Shadow'
+        Invoke-Maven @('install', '-DskipTests', '-pl', 'ts3jbridge-direct,ts3jbridge-files', '-am')
+        Invoke-Maven @('install', '-DskipTests', '-pl', 'plugin', '-am') $shadow
+    } elseif (-not (Test-Path "$env:USERPROFILE\.m2\repository\com\github\ozanaaslan\ts3jbridge-shadow")) {
+        Stop-With "Shadow is missing. Put the project ts3jbridge-shadow next to this folder."
+    }
+}
+
 $modules = Get-ChildItem "$root\ts3jbridge-*\src\main\resources\module.json" -ErrorAction SilentlyContinue |
     ForEach-Object { $_.FullName.Substring($root.Length + 1).Split('\')[0] -replace '^ts3jbridge-', '' } | Sort-Object -Unique
 # Folders that are not in pom.xml are private: only built when they are named.
@@ -105,6 +116,7 @@ if ($copies -and -not (Test-Path "$Target\ts3jbridge_win64.dll")) {
     Stop-With "ts3jbridge is not installed in $Target yet. Install it first with 'Install plugin' in the project ts3jbridge. Nothing was copied."
 }
 Install-Sdk
+Install-Shadow
 switch ($What) {
     'modules' {
         if (-not (Test-Path "$root\build\out")) { Invoke-Native } # some modules contain small native programs
@@ -115,11 +127,6 @@ switch ($What) {
         # They are projects of their own and find the others only in the local repository.
         if ($private) { Invoke-Maven @('install', '-DskipTests', '-pl', 'ts3jbridge-subtitles', '-am') }
         foreach ($m in $private) { Invoke-Maven @('package', '-DskipTests') "$root\ts3jbridge-$m" }
-    }
-    'server' {
-        Write-Host 'Building the Shadow server'
-        Invoke-Maven @('package', '-DskipTests', '-pl', 'ts3jbridge-shadow-server', '-am')
-        Write-Host "Start it with: java -jar $root\ts3jbridge-shadow-server\target\server\shadow-server.jar"
     }
     'test' {
         Invoke-Native

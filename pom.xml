@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <name>ts3jbridge modules</name>
-    <description>Modules for ts3jbridge, and the Shadow server</description>
+    <description>Modules for ts3jbridge</description>
 
     <licenses>
         <license>
@@ -26,8 +26,6 @@
         <module>ts3jbridge-subtitles</module>
         <module>ts3jbridge-direct</module>
         <module>ts3jbridge-files</module>
-        <module>ts3jbridge-shadow</module>
-        <module>ts3jbridge-shadow-server</module>
         <module>ts3jbridge-chat</module>
         <module>ts3jbridge-whiteboard</module>
         <module>ts3jbridge-video</module>

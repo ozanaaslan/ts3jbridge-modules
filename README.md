@@ -1,13 +1,12 @@
 # ts3jbridge modules
 
 Modules for [ts3jbridge](https://github.com/ozanaaslan/ts3jbridge), the plugin that runs Java and JavaScript in the
-**TeamSpeak 3 client**, and the server for one of them.
+**TeamSpeak 3 client**.
 
 > A community project. It is not made, supported or endorsed by TeamSpeak Systems GmbH.
 
 | Module | What it does | Needs |
 |---|---|---|
-| **Shadow** | Private calls beside the server, and servers with `shadow://` addresses, in a tab that looks and works like TeamSpeak | Direct connections |
 | **Reworked Chat** | A modern chat with pictures, GIFs, code and files for people who both have it; private messages encrypted from computer to computer | Direct connections |
 | **Video** | Shares a screen, a window or a camera, with the sound of the computer. Windows and Linux | Direct connections |
 | **Whiteboard** | Excalidraw for each channel, drawn on together | Direct connections |
@@ -18,7 +17,8 @@ Modules for [ts3jbridge](https://github.com/ozanaaslan/ts3jbridge), the plugin t
 | **Listen Together** | The same song in everybody's own Spotify. Windows and Linux | |
 | **Subtitles** | Shows what people say next to their names, offline | speech models |
 
-The [Shadow server](ts3jbridge-shadow-server/README.md) is a program of its own, for a computer that is always on or for Docker.
+**Shadow**, private calls and servers of your own inside TeamSpeak, is a project of its own: [ts3jbridge-shadow](https://github.com/ozanaaslan/ts3jbridge-shadow). Reworked Chat,
+Video, Whiteboard and Soundboard also work there.
 
 ## Install
 

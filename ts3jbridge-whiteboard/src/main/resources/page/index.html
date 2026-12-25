@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; font-src file: data:; img-src file: data: blob:; connect-src file: data: blob:; worker-src blob:">
+<title>Whiteboard</title>
+<link rel="stylesheet" href="board.css">
+<script src="before.js"></script>
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script src="excalidraw.production.min.js"></script>
+</head>
+<body>
+<div id="bar"><span id="dot"></span><span id="status"></span><button id="share"></button></div>
+<div id="board"></div>
+<script src="board.js"></script>
+</body>
+</html>

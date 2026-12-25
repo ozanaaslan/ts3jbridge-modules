@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.ozanaaslan</groupId>
+        <artifactId>ts3jbridge-modules</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ts3jbridge-spotify</artifactId>
+    <name>ts3jbridge Listen Together</name>
+    <description>Module for hearing Spotify together.</description>
+
+    <dependencies>
+        <!-- provided: the runtime supplies the API, never bundle it into a module jar -->
+        <dependency>
+            <groupId>com.github.ozanaaslan</groupId>
+            <artifactId>ts3jbridge-sdk</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <properties>
+        <!-- the helper for Linux comes from CMake; the one for Windows is a script -->
+        <native.dir>${project.basedir}/../build/out</native.dir>
+    </properties>
+
+    <build>
+        <finalName>spotify</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>module.json</include>
+                </includes>
+            </resource>
+            <resource> <!-- filtering would change the script -->
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>module.json</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>${native.dir}</directory>
+                <targetPath>bin</targetPath>
+                <includes>
+                    <include>spotifyhelper</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
+</project>

@@ -1,0 +1,9 @@
+This module contains:
+- Vosk 0.3.45, Alpha Cephei Inc., Apache License 2.0, https://alphacephei.com/vosk/
+- Java Native Access (JNA) 5.15.0, Apache License 2.0 or LGPL 2.1, https://github.com/java-native-access/jna
+- whisper-jni 1.7.1, Miguel Alvarez Diez, Apache License 2.0, https://github.com/GiviMAD/whisper-jni,
+  with whisper.cpp, The ggml authors, MIT License, https://github.com/ggml-org/whisper.cpp
+
+Speech models are separate files and not part of it:
+- vosk-model-small-de-0.15, vosk-model-small-en-us-0.15: Apache License 2.0, https://alphacephei.com/vosk/models
+- ggml-base-q5_1.bin (Whisper, OpenAI): MIT License, https://huggingface.co/ggerganov/whisper.cpp

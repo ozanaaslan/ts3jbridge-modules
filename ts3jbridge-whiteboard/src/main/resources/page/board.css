@@ -1,0 +1,16 @@
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; font: 13px "Segoe UI", system-ui, sans-serif; background: #f6f6f7; color: #222; }
+#bar { display: flex; align-items: center; padding: 5px 8px; border-bottom: 1px solid #d9d9dc; min-height: 26px; }
+#dot { flex: none; width: 8px; height: 8px; border-radius: 4px; background: #a5a5aa; margin-right: 8px; }
+#dot.on { background: #3b8f5a; }
+#status { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#share { flex: none; margin-left: 8px; font: inherit; padding: 3px 12px; border: 1px solid #c4c4c9; border-radius: 4px; background: #fff; color: inherit; }
+#share:hover { background: #ececef; }
+#share.main { background: #4f7cac; border-color: #4f7cac; color: #fff; }
+#share.main:hover { background: #456e99; }
+#board { flex: 1; min-height: 0; }
+body.dark { background: #232326; color: #e4e4e7; }
+.dark #bar { border-color: #3a3a3f; }
+.dark #share { background: #333338; border-color: #4a4a50; }
+.dark #share:hover { background: #3e3e44; }
+.dark #share.main { background: #4f7cac; border-color: #4f7cac; }

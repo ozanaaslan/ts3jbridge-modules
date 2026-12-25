@@ -1,0 +1,8 @@
+Assistant-Bold.woff2
+Assistant-Medium.woff2
+Assistant-Regular.woff2
+Assistant-SemiBold.woff2
+Cascadia.woff2
+Virgil.woff2
+vendor-677e88ca78c86bddf13d.js
+vendor-677e88ca78c86bddf13d.js.LICENSE.txt

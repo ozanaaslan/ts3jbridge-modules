@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file:; style-src file: 'unsafe-inline'; img-src file:; media-src file:">
+<title>Reworked Chat</title>
+<link rel="stylesheet" href="chat.css">
+</head>
+<body>
+<div id="asks"></div>
+<main id="list"></main>
+<footer>
+  <span id="lock"></span><span id="status"></span><button id="connect" class="link"></button>
+  <span class="space"></span>
+  <button id="attach" class="tool" title="Send files, pictures or sounds"></button>
+  <button id="emoji" class="tool" title="Emojis"></button>
+  <button id="gif" class="tool" title="Search and send GIFs"></button>
+  <button id="code" class="tool" title="Send code"></button>
+  <button id="settings" class="tool" title="Settings for pictures and sounds"></button>
+</footer>
+<div id="over" hidden></div>
+<div id="toast" hidden></div>
+<script src="icons.js"></script>
+<script src="emoji.js"></script>
+<script src="format.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>

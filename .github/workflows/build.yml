@@ -1,0 +1,42 @@
+name: build
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: modules
+      - uses: actions/checkout@v4 # works once that repository is public
+        with:
+          repository: ozanaaslan/ts3jbridge
+          path: ts3jbridge
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install the headers for recording
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libpulse-dev libdbus-1-dev libpipewire-0.3-dev
+      - name: Build and test
+        shell: bash
+        run: |
+          mvn -B -ntp -f ts3jbridge/pom.xml install -pl ts3jbridge-sdk -am -DskipTests
+          cmake -S modules -B modules/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build modules/build --config Release
+          mvn -B -ntp -f modules/pom.xml package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modules-${{ matrix.os }}
+          path: |
+            modules/ts3jbridge-*/target/*.jar
+            !modules/ts3jbridge-*/target/ts3jbridge-*.jar

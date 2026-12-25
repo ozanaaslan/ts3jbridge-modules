@@ -1,0 +1,9 @@
+{
+  "id": "soundboard",
+  "name": "Soundboard",
+  "version": "${project.version}",
+  "main": "com.github.ozanaaslan.ts3jbridge.soundboard.SoundboardModule",
+  "description": "Plays MP3 and WAV files to everybody in your channel. Open it with the Soundboard button in the toolbar. Every sound can have its own hotkey.",
+  "softDepends": ["shadow"],
+  "authors": ["ts3jbridge"]
+}

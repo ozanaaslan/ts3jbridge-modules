@@ -1,0 +1,8 @@
+{
+  "id": "subtitles",
+  "name": "Subtitles",
+  "version": "${project.version}",
+  "main": "com.github.ozanaaslan.ts3jbridge.subtitles.SubtitlesModule",
+  "description": "Shows what people say next to their names, while they talk. Switch it in the menu of the speaker button. Choose between the engines Vosk and Whisper; everything stays on your computer.",
+  "authors": ["ts3jbridge"]
+}

@@ -1,0 +1,35 @@
+# Standalone TeamSpeak SDK (not used by the client plugin, own license, large binaries)
+/teamspeak-sdk-3.5.2/
+/ts3client-pluginsdk-26/
+
+# Native build output (CLion / CMake)
+/cmake-build-*/
+/build/
+/out/
+
+# Maven
+target/
+
+# IDE: keep shared project files, ignore per-user state
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+.idea/shelf/
+.idea/dictionaries/
+.idea/httpRequests/
+.idea/dataSources.local.xml
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Private modules that only stay on this computer
+/ts3jbridge-recorder/
+/ts3jbridge-voice-changer/
+/.run/module-recorder.run.xml
+/.run/module-voice-changer.run.xml
+
+# Working notes
+/ts3jbridge-shadow/PLAN.md
+/build/share/

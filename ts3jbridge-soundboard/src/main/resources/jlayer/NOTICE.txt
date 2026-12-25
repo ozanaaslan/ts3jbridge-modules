@@ -1,0 +1,4 @@
+This module contains the decoder of JLayer 1.0.1 (packages javazoom.jl.decoder), unchanged.
+Copyright JavaZoom, http://www.javazoom.net/javalayer/javalayer.html
+License: GNU Lesser General Public License, http://www.gnu.org/copyleft/lesser.html
+Its source code: https://repo1.maven.org/maven2/javazoom/jlayer/1.0.1/

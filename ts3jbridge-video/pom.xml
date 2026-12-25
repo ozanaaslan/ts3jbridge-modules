@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.ozanaaslan</groupId>
+        <artifactId>ts3jbridge-modules</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ts3jbridge-video</artifactId>
+    <name>ts3jbridge Video</name>
+    <description>Module for sharing the screen, a window or a camera with the people in a channel.</description>
+
+    <properties>
+        <!-- the screenhelper comes from CMake; without it there is no list of windows and no sound -->
+        <native.dir>${project.basedir}/../build/out</native.dir>
+        <ffmpeg.platform>windows-x86_64</ffmpeg.platform>
+        <ffmpeg.files>org/bytedeco/ffmpeg/windows-x86_64/ffmpeg.exe,org/bytedeco/ffmpeg/windows-x86_64/av*.dll,org/bytedeco/ffmpeg/windows-x86_64/sw*.dll</ffmpeg.files>
+    </properties>
+
+    <dependencies>
+        <!-- provided: the runtime supplies the API, never bundle it into a module jar -->
+        <dependency>
+            <groupId>com.github.ozanaaslan</groupId>
+            <artifactId>ts3jbridge-sdk</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- connects the people; at run time it is the module of that name -->
+        <dependency>
+            <groupId>com.github.ozanaaslan</groupId>
+            <artifactId>ts3jbridge-direct</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- only for the channels of its servers, if it is there -->
+        <dependency>
+            <groupId>com.github.ozanaaslan</groupId>
+            <artifactId>ts3jbridge-shadow</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- only its program, unpacked into the module jar; runs as a process of its own -->
+        <dependency>
+            <groupId>org.bytedeco</groupId>
+            <artifactId>ffmpeg</artifactId>
+            <version>8.1.2-1.5.14</version>
+            <classifier>${ffmpeg.platform}</classifier>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>video</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+            <resource>
+                <directory>${native.dir}</directory>
+                <targetPath>bin</targetPath>
+                <includes>
+                    <include>screenhelper.exe</include>
+                    <include>screencast.exe</include>
+                    <include>screenhelper</include>
+                    <include>castscreen</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>ffmpeg</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>unpack-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <includeArtifactIds>ffmpeg</includeArtifactIds>
+                            <includes>${ffmpeg.files}</includes>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>linux</id>
+            <activation>
+                <os>
+                    <name>linux</name>
+                </os>
+            </activation>
+            <properties>
+                <ffmpeg.platform>linux-x86_64</ffmpeg.platform>
+                <ffmpeg.files>org/bytedeco/ffmpeg/linux-x86_64/ffmpeg,org/bytedeco/ffmpeg/linux-x86_64/libav*,org/bytedeco/ffmpeg/linux-x86_64/libsw*,org/bytedeco/ffmpeg/linux-x86_64/libva*,org/bytedeco/ffmpeg/linux-x86_64/libdrm*</ffmpeg.files>
+            </properties>
+        </profile>
+    </profiles>
+</project>

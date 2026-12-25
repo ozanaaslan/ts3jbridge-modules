@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.ozanaaslan</groupId>
+        <artifactId>ts3jbridge-modules</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>ts3jbridge-subtitles</artifactId>
+    <name>ts3jbridge Subtitles</name>
+    <description>Module that shows what people say next to their names.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.github.ozanaaslan</groupId>
+            <artifactId>ts3jbridge-sdk</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!-- Speech recognition, unpacked into the module jar; optional: it does not reach users of this artifact -->
+        <dependency>
+            <groupId>com.alphacephei</groupId>
+            <artifactId>vosk</artifactId>
+            <version>0.3.45</version>
+            <optional>true</optional>
+            <exclusions>
+                <exclusion>
+                    <groupId>net.java.dev.jna</groupId>
+                    <artifactId>jna</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna</artifactId>
+            <version>5.15.0</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.givimad</groupId>
+            <artifactId>whisper-jni</artifactId>
+            <version>1.7.1</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>subtitles</finalName>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>speech</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>unpack-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <includeArtifactIds>vosk,jna,whisper-jni</includeArtifactIds>
+                            <!-- only the systems TeamSpeak 3 runs on -->
+                            <includes>org/vosk/**,com/sun/jna/*.class,com/sun/jna/*.properties,com/sun/jna/internal/**,com/sun/jna/ptr/**,com/sun/jna/win32/**,com/sun/jna/win32-x86-64/**,com/sun/jna/linux-x86-64/**,com/sun/jna/darwin-*/**,io/github/givimad/**,win32-x86-64/**,linux-x86-64/**,darwin/**,win-amd64/whisper-jni_full.dll,debian-amd64/**,macos-*/**</includes>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

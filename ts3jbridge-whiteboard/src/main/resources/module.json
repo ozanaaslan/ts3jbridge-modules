@@ -1,0 +1,10 @@
+{
+  "id": "whiteboard",
+  "name": "Whiteboard",
+  "version": "${project.version}",
+  "main": "com.github.ozanaaslan.ts3jbridge.whiteboard.WhiteboardModule",
+  "description": "A whiteboard for each channel with Excalidraw, docked in TeamSpeak. Right-click a channel and choose Open Whiteboard. Share it to draw together; the people are connected directly, without a website.",
+  "depends": ["direct"],
+  "softDepends": ["shadow"],
+  "authors": ["ts3jbridge"]
+}

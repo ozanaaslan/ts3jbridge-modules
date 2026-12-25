@@ -1,0 +1,11 @@
+This module contains the program FFmpeg 8.1.2 with its libraries, unchanged, as built by the
+JavaCPP Presets (https://github.com/bytedeco/javacpp-presets, version 8.1.2-1.5.14).
+
+FFmpeg is free software under the GNU Lesser General Public License, version 3:
+https://www.gnu.org/licenses/lgpl-3.0.txt
+Source code: https://ffmpeg.org/releases/ and the build scripts in the JavaCPP Presets.
+It contains OpenH264 (Copyright Cisco Systems, BSD 2-clause), Opus (Xiph.Org and others,
+BSD 3-clause) and further libraries named by "ffmpeg -buildconf".
+
+The module only starts ffmpeg.exe. You can replace the files in the folder "bin" of the
+module's data folder, or in the jar, with your own build of FFmpeg.

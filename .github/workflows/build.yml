@@ -68,27 +68,47 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          path: modules
+      - uses: actions/checkout@v4
+        with:
+          repository: ozanaaslan/ts3jbridge
+          path: ts3jbridge
+          token: ${{ secrets.REPOS_TOKEN || github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
       - uses: actions/download-artifact@v4
         with:
           path: built
+      - name: Get the key
+        env:
+          MODULE_KEY: ${{ secrets.MODULE_KEY }}
+        run: |
+          test -n "$MODULE_KEY" || { echo "::error::The secrets MODULE_KEY and MODULE_KEY_PASSWORD are missing, see DEVELOPMENT.md of ts3jbridge-modules"; exit 1; }
+          printf %s "$MODULE_KEY" | base64 -di > "$RUNNER_TEMP/author.p12"
+      - name: Sign and pack
+        env:
+          KEY: ${{ runner.temp }}/author.p12
+          TS3JBRIDGE_KEY_PASSWORD: ${{ secrets.MODULE_KEY_PASSWORD }}
+          RELEASE_TOOL: ts3jbridge/tools/Release.java
+        run: |
+          mkdir windows linux
+          find built/modules-windows-latest -name '*.jar' -exec cp {} windows \;
+          find built/modules-ubuntu-22.04 -name '*.jar' -exec cp {} linux \;
+          bash modules/tools/pack-release.sh windows linux files
+          rm "$KEY"
       - name: Create the draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          mkdir files windows linux
-          find built/modules-windows-latest -name '*.jar' -exec cp {} windows \;
-          find built/modules-ubuntu-22.04 -name '*.jar' -exec cp {} linux \;
-          (cd windows && zip -q ../files/modules-windows.zip *.jar)
-          (cd linux && zip -q ../files/modules-linux.zip *.jar)
-          for m in video spotify; do # these contain programs for one system
-            mv "windows/$m.jar" "files/$m-windows.jar"
-            mv "linux/$m.jar" "files/$m-linux.jar"
-          done
-          cp windows/*.jar files
           cat > notes.md <<'EOF'
           Everything at once: `modules-windows.zip` or `modules-linux.zip`. Unpack it and drop the `.jar` files onto the Module Manager of ts3jbridge.
-          Or take single ones; most of them need `direct.jar` too.
+          Or take single ones; most of them need `direct.jar` too. Later, **Check for updates** in the Module Manager brings the next version.
+          The `.json` files are for that.
           EOF
           (cd files && sha256sum * > ../SHA256SUMS.txt)
           gh release create "$GITHUB_REF_NAME" --draft --notes-file notes.md --title "ts3jbridge modules ${GITHUB_REF_NAME#v}" files/* SHA256SUMS.txt

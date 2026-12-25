@@ -2,6 +2,7 @@
   "id": "files",
   "name": "Send Files",
   "version": "${project.version}",
+  "updates": "ozanaaslan/ts3jbridge-modules",
   "main": "com.github.ozanaaslan.ts3jbridge.files.FilesModule",
   "description": "Sends files straight from your computer to somebody else's, without the server. Right-click a person and choose Send files. They have to accept first; both of you can pause, resume and cancel, and it goes on after an interruption.",
   "depends": ["direct"],

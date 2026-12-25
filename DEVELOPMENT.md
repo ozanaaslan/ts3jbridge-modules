@@ -54,3 +54,17 @@ modules", and one for each under "ts3jbridge single modules". Those under "ts3jb
 everything" also runs all tests. TeamSpeak must be closed and ts3jbridge installed, otherwise they stop and say so. All of them use
 `tools/dev.ps1`, which also does that and works in a terminal, for example `tools\dev.ps1 modules video,direct`. A new module
 needs a copy of one of the files in `.run/` with its name.
+
+## Release
+
+A tag such as `v0.1.0` builds everything on GitHub, signs the modules and makes a draft of a release. **Check for updates** in the
+Module Manager looks at the newest published release, because `"updates"` in each `module.json` names this repository.
+
+It needs a key, once. Without it there is no release, because modules that are not signed can never be updated:
+
+1. `java ../ts3jbridge/tools/Release.java --new-key` makes `.ts3jbridge/author.p12` in your home folder. Keep a copy of the file and the password.
+2. Under **Settings → Secrets and variables → Actions** of this repository, and of ts3jbridge-shadow, add `MODULE_KEY_PASSWORD` (the
+   password) and `MODULE_KEY`, the file as text. In PowerShell this puts it into the clipboard:
+   `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\.ts3jbridge\author.p12")) | Set-Clipboard`
+
+`tools/pack-release.sh` does the signing and packing and also runs without GitHub.

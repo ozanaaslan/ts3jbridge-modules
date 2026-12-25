@@ -2,6 +2,7 @@
   "id": "chat",
   "name": "Reworked Chat",
   "version": "${project.version}",
+  "updates": "ozanaaslan/ts3jbridge-modules",
   "main": "com.github.ozanaaslan.ts3jbridge.chat.ChatModule",
   "description": "A modern chat in the place of the usual one, for people who both have this module: pictures, GIFs, sounds, code, emojis and files. Private messages go directly from computer to computer and are encrypted, without the server. With everybody else the chat stays as it is.",
   "depends": ["direct", "files"],

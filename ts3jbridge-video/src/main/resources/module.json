@@ -2,6 +2,7 @@
   "id": "video",
   "name": "Video",
   "version": "${project.version}",
+  "updates": "ozanaaslan/ts3jbridge-modules",
   "main": "com.github.ozanaaslan.ts3jbridge.video.VideoModule",
   "description": "Shares your screen, a window or your camera with the people in your channel, with the sound of the computer if you like. Everybody is asked first. Windows and Linux.",
   "depends": ["direct"],

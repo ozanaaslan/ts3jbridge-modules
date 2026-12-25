@@ -2,6 +2,7 @@
   "id": "direct",
   "name": "Direct connections",
   "version": "${project.version}",
+  "updates": "ozanaaslan/ts3jbridge-modules",
   "main": "com.github.ozanaaslan.ts3jbridge.direct.DirectModule",
   "description": "Connects people of a channel directly with each other, for modules like Whiteboard. Asks before every new person, because a direct connection shows your IP address.",
   "authors": ["ts3jbridge"]

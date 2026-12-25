@@ -2,6 +2,7 @@
   "id": "spotify",
   "name": "Listen Together",
   "version": "${project.version}",
+  "updates": "ozanaaslan/ts3jbridge-modules",
   "main": "com.github.ozanaaslan.ts3jbridge.spotify.SpotifyModule",
   "description": "Hear Spotify together with people in your channel: everybody plays the song in their own Spotify, at the same place. Nothing is shared before you tick it. Works on Windows and Linux.",
   "authors": ["ts3jbridge"]

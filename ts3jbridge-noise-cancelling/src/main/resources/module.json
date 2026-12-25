@@ -2,6 +2,7 @@
   "id": "noise-cancelling",
   "name": "Noise Cancelling",
   "version": "${project.version}",
+  "updates": "ozanaaslan/ts3jbridge-modules",
   "main": "com.github.ozanaaslan.ts3jbridge.noise.NoiseCancellingModule",
   "description": "Takes keyboard, fan and hiss out of your microphone. Switch it with the small arrow at the microphone button. Choose between the engines RNNoise and DeepFilterNet; everything stays on your computer.",
   "authors": ["ts3jbridge"]

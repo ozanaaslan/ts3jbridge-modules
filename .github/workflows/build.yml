@@ -1,6 +1,10 @@
 name: build
 
-on: workflow_dispatch
+# By hand: builds and tests. With a tag such as v0.1.0 also a draft of a release with the files.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,14 +20,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: modules
-      - uses: actions/checkout@v4 # works once that repository is public
+      # As long as these two are private, this needs a secret REPOS_TOKEN: a fine-grained token that may read them
+      - uses: actions/checkout@v4
         with:
           repository: ozanaaslan/ts3jbridge
           path: ts3jbridge
+          token: ${{ secrets.REPOS_TOKEN || github.token }}
       - uses: actions/checkout@v4
         with:
           repository: ozanaaslan/ts3jbridge-shadow
           path: shadow
+          token: ${{ secrets.REPOS_TOKEN || github.token }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -31,6 +38,12 @@ jobs:
       - name: Install the headers for recording
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libpulse-dev libdbus-1-dev libpipewire-0.3-dev
+      - name: Take the version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          bash ts3jbridge/tools/set-version.sh "${GITHUB_REF_NAME#v}"
+          find modules shadow -name pom.xml -exec sed -i "s/0\.1\.0-SNAPSHOT/${GITHUB_REF_NAME#v}/" {} +
       - name: Build and test
         shell: bash
         run: |
@@ -46,3 +59,36 @@ jobs:
           path: |
             modules/ts3jbridge-*/target/*.jar
             !modules/ts3jbridge-*/target/ts3jbridge-*.jar
+
+  release:
+    name: draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir files windows linux
+          find built/modules-windows-latest -name '*.jar' -exec cp {} windows \;
+          find built/modules-ubuntu-22.04 -name '*.jar' -exec cp {} linux \;
+          (cd windows && zip -q ../files/modules-windows.zip *.jar)
+          (cd linux && zip -q ../files/modules-linux.zip *.jar)
+          for m in video spotify; do # these contain programs for one system
+            mv "windows/$m.jar" "files/$m-windows.jar"
+            mv "linux/$m.jar" "files/$m-linux.jar"
+          done
+          cp windows/*.jar files
+          cat > notes.md <<'EOF'
+          Everything at once: `modules-windows.zip` or `modules-linux.zip`. Unpack it and drop the `.jar` files onto the Module Manager of ts3jbridge.
+          Or take single ones; most of them need `direct.jar` too.
+          EOF
+          (cd files && sha256sum * > ../SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" --draft --notes-file notes.md --title "ts3jbridge modules ${GITHUB_REF_NAME#v}" files/* SHA256SUMS.txt

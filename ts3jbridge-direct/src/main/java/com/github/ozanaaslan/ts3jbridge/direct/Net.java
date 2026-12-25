@@ -30,7 +30,8 @@ import kotlinx.coroutines.BuildersKt;
 final class Net implements AutoCloseable {
 
     private static final byte[] PROTOCOL = "ts3jbridge/direct/1".getBytes(StandardCharsets.UTF_8);
-    private static final Method READ = method("readExact-"); // Java cannot write this name
+    private static final Method READ = method("readExact-"); // Java cannot write these names
+    private static final Method SOME = method("read-");
 
     private final Endpoint endpoint;
     private final boolean servers;
@@ -93,7 +94,7 @@ final class Net implements AutoCloseable {
         }
     }
 
-    private interface Call<T> {
+    interface Call<T> {
         Object start(Continuation<? super T> k) throws Throwable;
     }
 
@@ -141,6 +142,21 @@ final class Net implements AutoCloseable {
         return new Pipe(c, Net.<BiStream>run(k -> c.openBi(k)));
     }
 
+    Connection connect(EndpointAddr to, byte[] protocol) throws IOException {
+        return run(k -> endpoint.connect(to, protocol, k));
+    }
+
+    /** What is there, or empty at the end. */
+    static byte[] read(RecvStream in, int most) throws IOException {
+        return Net.<byte[]>run(k -> {
+            try {
+                return SOME.invoke(in, most, k);
+            } catch (InvocationTargetException e) {
+                throw e.getCause();
+            }
+        });
+    }
+
     /** Calls the handler on a new thread for each connection. The stream only arrives with the other side's first message. */
     void accept(Consumer<Pipe> handler) {
         daemon("direct-accept", () -> {
@@ -184,7 +200,7 @@ final class Net implements AutoCloseable {
     }
 
     @SuppressWarnings("unchecked")
-    private static <T> T run(Call<T> call) throws IOException {
+    static <T> T run(Call<T> call) throws IOException {
         try {
             return (T) BuildersKt.runBlocking(EmptyCoroutineContext.INSTANCE, (scope, k) -> {
                 try {

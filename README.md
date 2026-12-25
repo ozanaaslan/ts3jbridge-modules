@@ -23,7 +23,7 @@ Video, Whiteboard and Soundboard also work there.
 ## Install
 
 1. Install [ts3jbridge](https://github.com/ozanaaslan/ts3jbridge).
-2. Build the modules, see [DEVELOPMENT.md](DEVELOPMENT.md).
+2. Download the modules under [Releases](https://github.com/ozanaaslan/ts3jbridge-modules/releases), as soon as there is one, or build them: [DEVELOPMENT.md](DEVELOPMENT.md).
 3. Drop the `.jar` files onto **Plugins → ts3jbridge → Module Manager…**
 
 Tried on Windows and in TeamSpeak 3.6.2 on Ubuntu 24.04; most of what happens between people has only been tried with made-up people

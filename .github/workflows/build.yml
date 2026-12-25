@@ -1,6 +1,6 @@
 name: build
 
-# By hand: builds and tests. With a tag such as v0.1.0 also a draft of a release with the files.
+# By hand: builds and tests. With a tag such as v0.1.0 also a release with the files.
 on:
   push:
     tags: ["v*"]
@@ -37,7 +37,7 @@ jobs:
           java-version: '25'
       - name: Install the headers for recording
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libpulse-dev libdbus-1-dev libpipewire-0.3-dev
+        run: sudo apt-get update && sudo apt-get install -y xvfb libx11-dev libpulse-dev libdbus-1-dev libpipewire-0.3-dev
       - name: Take the version from the tag
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -54,7 +54,8 @@ jobs:
           [ "$RUNNER_OS" = Windows ] && export CMAKE_GENERATOR="MinGW Makefiles"
           cmake -S modules -B modules/build -DCMAKE_BUILD_TYPE=Release
           cmake --build modules/build --config Release
-          mvn -B -ntp -f modules/pom.xml package
+          # some tests draw windows, and Linux has no screen here
+          $([ "$RUNNER_OS" = Linux ] && echo xvfb-run -a) mvn -B -ntp -f modules/pom.xml package
       - uses: actions/upload-artifact@v4
         with:
           name: modules-${{ matrix.os }}
@@ -63,7 +64,7 @@ jobs:
             !modules/ts3jbridge-*/target/ts3jbridge-*.jar
 
   release:
-    name: draft release
+    name: release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
@@ -102,7 +103,7 @@ jobs:
           find built/modules-ubuntu-22.04 -name '*.jar' -exec cp {} linux \;
           bash modules/tools/pack-release.sh windows linux files
           rm "$KEY"
-      - name: Create the draft
+      - name: Publish it
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -113,4 +114,4 @@ jobs:
           The `.json` files are for that.
           EOF
           (cd files && sha256sum * > ../SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" --draft --notes-file notes.md --title "ts3jbridge modules ${GITHUB_REF_NAME#v}" files/* SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --notes-file notes.md --title "ts3jbridge modules ${GITHUB_REF_NAME#v}" files/* SHA256SUMS.txt

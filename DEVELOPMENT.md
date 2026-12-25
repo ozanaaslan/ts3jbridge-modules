@@ -57,7 +57,7 @@ needs a copy of one of the files in `.run/` with its name.
 
 ## Release
 
-A tag such as `v0.1.0` builds everything on GitHub, signs the modules and makes a draft of a release. **Check for updates** in the
+A tag such as `v0.1.0` builds everything on GitHub, signs the modules and publishes the release with every jar. **Check for updates** in the
 Module Manager looks at the newest published release, because `"updates"` in each `module.json` names this repository.
 
 It needs a key, once. Without it there is no release, because modules that are not signed can never be updated:
